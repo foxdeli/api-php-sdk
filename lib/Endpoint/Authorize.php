@@ -31,9 +31,9 @@ class Authorize extends AEndpoint implements IEndpoint
 
     public function getBody(): string
     {
-        return '{
-            "email": "'.$this->customer->getUsername().'",
-            "password": "'.$this->customer->getPassword().'"
-        }';
+        return $this->encodeJson([
+            'email' => $this->customer->getUsername(),
+            'password' => $this->customer->getPassword(),
+        ]);
     }
 }

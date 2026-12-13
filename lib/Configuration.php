@@ -489,10 +489,10 @@ class Configuration
     * Returns URL based on host settings, index and variables
     *
     * @param array<mixed[]>      $hostSettings array of host settings, generated from getHostSettings() or equivalent from the API clients
-    * @phpstan-param array<array<string,mixed>> $hostSettings
-    * @psalm-param array<array<string,mixed>> $hostSettings
     * @param int        $hostIndex    index of the host settings
     * @param array<mixed>|null $variables    hash of variable and the corresponding value (optional)
+    * @phpstan-param array<array<string,mixed>> $hostSettings
+    * @psalm-param array<array<string,mixed>> $hostSettings
     * @return string URL based on host settings
     */
     public static function getHostString(array $hostSettings, $hostIndex, array $variables = null)

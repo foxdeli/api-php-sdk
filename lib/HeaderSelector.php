@@ -141,7 +141,7 @@ class HeaderSelector
             }
         }
 
-        $acceptHeaders = array_merge(...$acceptHeaders);
+        $acceptHeaders = array_merge([], ...$acceptHeaders);
 
         return implode(',', $acceptHeaders);
     }

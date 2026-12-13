@@ -380,8 +380,17 @@ class Foxdeli
             $this->authorize();
         } elseif (!Helper::isValidTokenTime($this->customer->getToken()->getRefreshToken())) {
             $this->authorize();
-        } elseif (!Helper::isValidTokenTime($this->customer->getToken()->getToken())) {
-            $this->refreshToken();
+        } elseif (!Helper::isValidTokenTime($this->customer->getToken()->getAccessToken())) {
+            try {
+                $this->refreshToken();
+            } catch (ApiException $e) {
+                // The refresh token may no longer be accepted, e.g. it was revoked or
+                // another process sharing the token pair (a cache) refreshed it first
+                $this->authorize();
+            }
+        } elseif ($this->config->getApiKey('X-API-Key') !== $this->customer->getToken()->getAccessToken()) {
+            // A token pair set on the customer from outside, e.g. restored from a cache
+            $this->config->updateAuthToken($this->customer->getToken()->getAccessToken());
         }
     }
 }
