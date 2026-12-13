@@ -63,10 +63,11 @@ class ObjectSerializer
      * @param mixed  $data   the data to serialize
      * @param string $type   the OpenAPIToolsType of the data
      * @param string $format the format of the OpenAPITools type of the data
+     * @param bool   $validateEnums reject enum values this SDK does not know (request bodies)
      *
      * @return scalar|object|mixed[]|null serialized form of $data
      */
-    public static function sanitizeForSerialization($data, $type = null, $format = null)
+    public static function sanitizeForSerialization($data, $type = null, $format = null, bool $validateEnums = false)
     {
         if (is_scalar($data) || null === $data) {
             return $data;
@@ -78,7 +79,7 @@ class ObjectSerializer
 
         if (is_array($data)) {
             foreach ($data as $property => $value) {
-                $data[$property] = self::sanitizeForSerialization($value);
+                $data[$property] = self::sanitizeForSerialization($value, null, null, $validateEnums);
             }
             return $data;
         }
@@ -90,7 +91,7 @@ class ObjectSerializer
                 foreach ($data::openAPITypes() as $property => $openAPIType) {
                     $getter = $data::getters()[$property];
                     $value = $data->$getter();
-                    if ($value !== null && !in_array($openAPIType, ['\DateTime', '\SplFileObject', 'array', 'bool', 'boolean', 'byte', 'float', 'int', 'integer', 'mixed', 'number', 'object', 'string', 'void'], true)) {
+                    if ($validateEnums && $value !== null && !in_array($openAPIType, ['\DateTime', '\SplFileObject', 'array', 'bool', 'boolean', 'byte', 'float', 'int', 'integer', 'mixed', 'number', 'object', 'string', 'void'], true)) {
                         $callable = [$openAPIType, 'getAllowableEnumValues'];
                         if (is_callable($callable)) {
                             /** array $callable */
@@ -102,18 +103,53 @@ class ObjectSerializer
                         }
                     }
                     if (($data::isNullable($property) && $data->isNullableSetToNull($property)) || $value !== null) {
-                        $values[$data::attributeMap()[$property]] = self::sanitizeForSerialization($value, $openAPIType, $formats[$property]);
+                        $values[$data::attributeMap()[$property]] = self::sanitizeForSerialization($value, $openAPIType, $formats[$property], $validateEnums);
                     }
                 }
             } elseif (is_iterable($data)) {
                 foreach ($data as $property => $value) {
-                    $values[$property] = self::sanitizeForSerialization($value);
+                    $values[$property] = self::sanitizeForSerialization($value, null, null, $validateEnums);
                 }
             }
             return (object)$values;
         } else {
             return (string)$data;
         }
+    }
+
+    /**
+     * Serializes a request body. Unlike sanitizeForSerialization(), it rejects
+     * enum values this SDK does not know, so a typo fails before the request is sent.
+     *
+     * @param mixed $data the request body
+     *
+     * @throws \InvalidArgumentException when an enum property holds an unknown value
+     *
+     * @return scalar|object|mixed[]|null serialized form of $data
+     */
+    public static function sanitizeForRequest($data)
+    {
+        return self::sanitizeForSerialization($data, null, null, true);
+    }
+
+    /**
+     * Encodes a request body as JSON with the helper the installed Guzzle has:
+     * Utils::jsonEncode() in Guzzle 7, the json_encode() function in Guzzle 6
+     * (whose Utils class has no jsonEncode()).
+     *
+     * @param mixed $value
+     *
+     * @throws \InvalidArgumentException when the value cannot be encoded
+     */
+    public static function jsonEncode($value): string
+    {
+        // Depends on the Guzzle installed, which static analysis sees only one version of
+        // @phpstan-ignore-next-line
+        if (method_exists(\GuzzleHttp\Utils::class, 'jsonEncode')) {
+            return \GuzzleHttp\Utils::jsonEncode($value);
+        }
+
+        return \GuzzleHttp\json_encode($value);
     }
 
     /**
@@ -510,10 +546,10 @@ class ObjectSerializer
 
 
         if (method_exists($class, 'getAllowableEnumValues')) {
-            if (!in_array($data, $class::getAllowableEnumValues(), true)) {
-                $imploded = implode("', '", $class::getAllowableEnumValues());
-                throw new \InvalidArgumentException("Invalid value for enum '$class', must be one of: '$imploded'");
-            }
+            // A value the API added after this SDK was generated (a new carrier,
+            // state or event) is kept as it is: rejecting it would make the whole
+            // response unreadable. Only request bodies check enum values
+            // (sanitizeForRequest), so the object can be serialized again.
             return $data;
         } else {
             $data = is_string($data) ? json_decode($data) : $data;
@@ -591,8 +627,12 @@ class ObjectSerializer
         }
 
         $castBool = Configuration::BOOLEAN_FORMAT_INT === Configuration::getDefaultConfiguration()->getBooleanFormatForQueryString()
-            ? function ($v) { return (int) $v; }
-        : function ($v) { return $v ? 'true' : 'false'; };
+            ? function ($v) {
+                return (int) $v;
+            }
+        : function ($v) {
+            return $v ? 'true' : 'false';
+        };
 
         $qs = '';
         foreach ($params as $k => $v) {

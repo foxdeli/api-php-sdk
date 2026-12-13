@@ -31,8 +31,8 @@ class Refresh extends AEndpoint implements IEndpoint
 
     public function getBody(): string
     {
-        return '{
-            "refreshToken": "'.$this->customer->getToken()->getRefreshToken().'"
-        }';
+        return $this->encodeJson([
+            'refreshToken' => $this->customer->getToken()->getRefreshToken(),
+        ]);
     }
 }

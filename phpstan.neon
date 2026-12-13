@@ -6,3 +6,16 @@ parameters:
 		- "#^Variable \\$[^\\s]* in isset\\(\\) always exists and is not nullable.$#"
 		- "#^Ternary operator condition is always (true|false).$#"
 		- "#^Call to function is_array\\(\\) with (\\*NEVER\\*|non-empty-list|SplFileObject) will always evaluate to (false|true).$#"
+		# Generated code (custom_templates of api-php-sdk-dev) as PHPStan 2 reports it.
+		# Fix it in the templates, not here. Matched by message, which every PHPStan 1.x accepts.
+		-
+			message: "#^Strict comparison using \\!\\=\\= between mixed and null will always evaluate to true\\.$#"
+			path: lib/Api/*
+		-
+			message: "#^Call to function is_array\\(\\) with array\\{mixed\\} will always evaluate to true\\.$#"
+			path: lib/Api/*
+		-
+			message: "#^Method Foxdeli\\\\ApiPhpSdk\\\\HeaderSelector\\:\\:getNextWeight\\(\\) should return int but returns float\\.$#"
+			path: lib/HeaderSelector.php
+	# PHPStan 1 (PHP 7.2, 7.3) and 2 report the generated code differently
+	reportUnmatchedIgnoredErrors: false

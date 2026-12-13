@@ -642,11 +642,7 @@ class ParcelV1Api
         if (isset($parcel_registration)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
-                if (PHP_VERSION_ID < 70200) {
-                    $httpBody = \GuzzleHttp\json_encode(ObjectSerializer::sanitizeForSerialization($parcel_registration));
-                } else {
-                    $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($parcel_registration));
-                }
+                $httpBody = ObjectSerializer::jsonEncode(ObjectSerializer::sanitizeForRequest($parcel_registration));
             } else {
                 $httpBody = $parcel_registration;
             }
@@ -667,7 +663,7 @@ class ParcelV1Api
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = ObjectSerializer::jsonEncode($formParams);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
@@ -961,7 +957,7 @@ class ParcelV1Api
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = ObjectSerializer::jsonEncode($formParams);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
@@ -1524,7 +1520,7 @@ class ParcelV1Api
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = ObjectSerializer::jsonEncode($formParams);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
@@ -2085,11 +2081,7 @@ class ParcelV1Api
         if (isset($parcel_update)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
-                if (PHP_VERSION_ID < 70200) {
-                    $httpBody = \GuzzleHttp\json_encode(ObjectSerializer::sanitizeForSerialization($parcel_update));
-                } else {
-                    $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($parcel_update));
-                }
+                $httpBody = ObjectSerializer::jsonEncode(ObjectSerializer::sanitizeForRequest($parcel_update));
             } else {
                 $httpBody = $parcel_update;
             }
@@ -2110,7 +2102,7 @@ class ParcelV1Api
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = ObjectSerializer::jsonEncode($formParams);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
@@ -2671,11 +2663,7 @@ class ParcelV1Api
         if (isset($parcel_state_update)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
-                if (PHP_VERSION_ID < 70200) {
-                    $httpBody = \GuzzleHttp\json_encode(ObjectSerializer::sanitizeForSerialization($parcel_state_update));
-                } else {
-                    $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($parcel_state_update));
-                }
+                $httpBody = ObjectSerializer::jsonEncode(ObjectSerializer::sanitizeForRequest($parcel_state_update));
             } else {
                 $httpBody = $parcel_state_update;
             }
@@ -2696,7 +2684,7 @@ class ParcelV1Api
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = ObjectSerializer::jsonEncode($formParams);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
